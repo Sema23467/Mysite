@@ -3,13 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My AI</title>
+    <meta name="theme-color" content="#101018">
+    <title>ZENTRIX</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<!-- Экран загрузки -->
+<div id="preloader" class="preloader">
+    <div class="preloader-content">
+        <div class="preloader-logo">✦ ZENTRIX</div>
+        <div class="loader-spinner"></div>
+        <p id="preloaderText">Подключение к серверу...</p>
+    </div>
+</div>
+
 <aside class="sidebar">
-    <h2 class="logo">✦ My AI</h2>
+    <h2 class="logo">✦ ZENTRIX</h2>
 
     <button class="tab active" onclick="openTab('gemini', this)">
         ✨ Gemini Chat
@@ -38,7 +48,7 @@
             </div>
         </div>
 
-        <small class="project-label">My AI Project</small>
+        <small class="project-label">ZENTRIX PROJECT</small>
     </div>
 </aside>
 
@@ -70,7 +80,8 @@
         <div class="chat-container">
             <div id="messages">
                 <div class="welcome">
-                    <h1>Привет! ✨</h1>
+                    <div class="welcome-icon">✦</div>
+                    <h1>Добро пожаловать в ZENTRIX</h1>
                     <p>О чём поговорим сегодня?</p>
                 </div>
             </div>
@@ -86,15 +97,209 @@
     </section>
 
     <section id="settings" class="page">
-        <h1>Настройки</h1>
+        <div class="settings-content">
 
-        <label>Gemini API Key</label>
-        <input id="key" type="password"
-               placeholder="Вставь API-ключ">
+            <div class="settings-heading">
+                <div>
+                    <h1>Настройки</h1>
+                    <p>Персонализируй свой ZENTRIX</p>
+                </div>
+                <div class="settings-heading-icon">⚙</div>
+            </div>
 
-        <button onclick="toggleKey()">Показать / скрыть ключ</button>
+            <!-- Оформление -->
+            <div class="settings-card">
+                <div class="settings-section-title">
+                    <div>
+                        <h2>Внешний вид</h2>
+                        <p>Выбери оформление своего мессенджера</p>
+                    </div>
+                    <span class="section-icon">🎨</span>
+                </div>
 
-        <p>Модель: Gemini 3.5 Flash Lite</p>
+                <div class="setting-label">Цветовая тема</div>
+
+                <div class="theme-grid" id="themeGrid">
+
+                    <button class="theme-option active"
+                            data-theme="default"
+                            onclick="selectTheme('default')">
+                        <span class="theme-preview preview-default">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Default</span>
+                        <span class="theme-description">ZENTRIX</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="violet"
+                            onclick="selectTheme('violet')">
+                        <span class="theme-preview preview-violet">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Violet</span>
+                        <span class="theme-description">Фиолетовая</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="ocean"
+                            onclick="selectTheme('ocean')">
+                        <span class="theme-preview preview-ocean">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Ocean</span>
+                        <span class="theme-description">Морская</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="emerald"
+                            onclick="selectTheme('emerald')">
+                        <span class="theme-preview preview-emerald">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Emerald</span>
+                        <span class="theme-description">Изумрудная</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="graphite"
+                            onclick="selectTheme('graphite')">
+                        <span class="theme-preview preview-graphite">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Graphite</span>
+                        <span class="theme-description">Графитовая</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="crimson"
+                            onclick="selectTheme('crimson')">
+                        <span class="theme-preview preview-crimson">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Crimson</span>
+                        <span class="theme-description">Бордовая</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="amethyst"
+                            onclick="selectTheme('amethyst')">
+                        <span class="theme-preview preview-amethyst">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Amethyst</span>
+                        <span class="theme-description">Аметистовая</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="light"
+                            onclick="selectTheme('light')">
+                        <span class="theme-preview preview-light">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Light</span>
+                        <span class="theme-description">Светлая</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="ultradark"
+                            onclick="selectTheme('ultradark')">
+                        <span class="theme-preview preview-ultradark">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Ultra Dark</span>
+                        <span class="theme-description">Максимально тёмная</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="auto"
+                            onclick="selectTheme('auto')">
+                        <span class="theme-preview preview-auto">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Auto</span>
+                        <span class="theme-description">По системе</span>
+                    </button>
+
+                    <button class="theme-option"
+                            data-theme="custom"
+                            onclick="selectTheme('custom')">
+                        <span class="theme-preview preview-custom">
+                            <i></i><i></i><i></i>
+                        </span>
+                        <span class="theme-name">Custom</span>
+                        <span class="theme-description">Своя тема</span>
+                    </button>
+
+                </div>
+
+                <div class="custom-theme-panel hidden" id="customThemePanel">
+                    <div>
+                        <strong>Свой акцентный цвет</strong>
+                        <p>Выбери цвет для кнопок и элементов интерфейса</p>
+                    </div>
+                    <input type="color" id="customColor"
+                           value="#8b5cf6"
+                           onchange="updateCustomColor(this.value)">
+                </div>
+
+                <div class="setting-divider"></div>
+
+                <div class="setting-row">
+                    <div>
+                        <strong>Анимации интерфейса</strong>
+                        <p>Плавные переходы и эффекты</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="animationsToggle"
+                               checked onchange="toggleAnimations(this.checked)">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+            </div>
+
+            <!-- Настройки Gemini -->
+            <div class="settings-card">
+                <div class="settings-section-title">
+                    <div>
+                        <h2>Искусственный интеллект</h2>
+                        <p>Параметры подключения Gemini</p>
+                    </div>
+                    <span class="section-icon">✦</span>
+                </div>
+
+                <label class="setting-label" for="key">Gemini API Key</label>
+
+                <div class="key-input-wrapper">
+                    <input id="key" type="password"
+                           placeholder="Вставь API-ключ">
+                    <button class="key-toggle" onclick="toggleKey()">
+                        Показать / скрыть
+                    </button>
+                </div>
+
+                <p class="settings-note">
+                    Модель: Gemini 3.5 Flash Lite
+                </p>
+            </div>
+
+            <!-- Информация -->
+            <div class="settings-card about-card">
+                <div class="settings-section-title">
+                    <div>
+                        <h2>О приложении</h2>
+                        <p>Информация о проекте</p>
+                    </div>
+                    <span class="section-icon">◈</span>
+                </div>
+
+                <div class="about-brand">✦ ZENTRIX</div>
+                <p class="settings-note">Твоё пространство для общения и работы.</p>
+                <p class="version-label">Версия 1.0 · Beta</p>
+            </div>
+
+        </div>
     </section>
 
 </main>
@@ -104,6 +309,7 @@
     <div class="auth-modal">
         <button class="close-modal" onclick="closeAuth()">×</button>
 
+        <div class="auth-brand">✦</div>
         <h2 id="authTitle">Вход</h2>
         <p id="authDescription">Войди в свой аккаунт</p>
 
