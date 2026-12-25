@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <h2 class="logo">✦ My AI</h2>
+
+    <button class="tab active" onclick="openTab('gemini', this)">
+        ✨ Gemini Chat
+    </button>
+
+    <button class="tab" onclick="openTab('settings', this)">
+        ⚙ Настройки
+    </button>
+
+    <div class="sidebar-bottom">
+        <div id="accountArea">
+            <button class="account-button" onclick="toggleAccountMenu()">
+                <div class="avatar" id="sideAvatar">?</div>
+                <div class="account-info">
+                    <strong id="sideName">Не авторизован</strong>
+                    <small id="sideEmail">Войди в аккаунт</small>
+                </div>
+                <span>⌃</span>
+            </button>
+
+            <div class="account-menu" id="accountMenu">
+                <div class="menu-title">Текущий аккаунт</div>
+                <div id="accountList"></div>
+                <button onclick="openAuth('login')">＋ Добавить аккаунт</button>
+                <button class="logout-button" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+
+        <small class="project-label">My AI Project</small>
+    </div>
+</aside>
+
+<main class="main">
+
+    <section id="gemini" class="page active">
+        <header>
+            <div>
+                <h2>Gemini Chat</h2>
+                <span>AI Assistant</span>
+            </div>
+
+            <div class="auth-buttons" id="authButtons">
+                <button class="login-button" onclick="openAuth('login')">
+                    Войти
+                </button>
+                <button class="register-button" onclick="openAuth('register')">
+                    Регистрация
+                </button>
+            </div>
+
+            <button class="profile-button hidden" id="profileButton"
+                    onclick="toggleAccountMenu()">
+                <div class="avatar" id="topAvatar">?</div>
+                <span id="topName">Профиль</span>
+            </button>
+        </header>
+
+        <div class="chat-container">
+            <div id="messages">
+                <div class="welcome">
+                    <h1>Привет! ✨</h1>
+                    <p>О чём поговорим сегодня?</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input id="question"
+                       placeholder="Напиши сообщение Gemini..."
+                       onkeydown="if(event.key==='Enter') sendMessage()">
+
+                <button onclick="sendMessage()">➤</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="settings" class="page">
+        <h1>Настройки</h1>
+
+        <label>Gemini API Key</label>
+        <input id="key" type="password"
+               placeholder="Вставь API-ключ">
+
+        <button onclick="toggleKey()">Показать / скрыть ключ</button>
+
+        <p>Модель: Gemini 3.5 Flash Lite</p>
+    </section>
+
+</main>
+
+<!-- Окно авторизации -->
+<div class="modal-overlay hidden" id="authModal">
+    <div class="auth-modal">
+        <button class="close-modal" onclick="closeAuth()">×</button>
+
+        <h2 id="authTitle">Вход</h2>
+        <p id="authDescription">Войди в свой аккаунт</p>
+
+        <form id="authForm">
+            <input id="authEmail" type="email"
+                   placeholder="Email" required>
+
+            <input id="authPassword" type="password"
+                   placeholder="Пароль" required minlength="6">
+
+            <button class="register-button auth-submit" id="authSubmit"
+                    type="submit">
+                Войти
+            </button>
+        </form>
+
+        <p class="auth-switch" id="authSwitch">
+            Нет аккаунта?
+            <a onclick="openAuth('register')">Зарегистрироваться</a>
+        </p>
+
+        <p id="authMessage"></p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
