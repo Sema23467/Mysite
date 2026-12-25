@@ -1,6 +1,8 @@
-// Данные твоего проекта Supabase
-const SUPABASE_URL = "https://vxqahxpcxhnviaxrgvtw.supabase.co";
+// =========================================
+// ZENTRIX — SUPABASE
+// =========================================
 
+const SUPABASE_URL = "https://vxqahxpcxhnviaxrgvtw.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6xJanTaILzFt2KilrV3tbg_hPd6E5OS";
 
 const supabaseClient = window.supabase.createClient(
@@ -10,10 +12,74 @@ const supabaseClient = window.supabase.createClient(
 
 let currentUser = null;
 let authMode = "login";
+let authInitialized = false;
 
 const ACCOUNTS_STORAGE = "myai_saved_accounts";
+const GUEST_THEME_STORAGE = "zentrix_guest_settings";
 
-// Переключение вкладок
+const AVAILABLE_THEMES = [
+    "default",
+    "violet",
+    "ocean",
+    "emerald",
+    "graphite",
+    "crimson",
+    "amethyst",
+    "light",
+    "ultradark",
+    "auto",
+    "custom"
+];
+
+let themeSettings = {
+    theme: "default",
+    customColor: "#8b5cf6",
+    animations: true
+};
+
+let preloaderTimer = null;
+
+// =========================================
+// PRELOADER
+// =========================================
+
+function showPreloader(message = "Подключение к серверу...") {
+    const preloader = document.getElementById("preloader");
+    const text = document.getElementById("preloaderText");
+
+    if (!preloader) return;
+
+    if (preloaderTimer) {
+        clearTimeout(preloaderTimer);
+        preloaderTimer = null;
+    }
+
+    if (text) {
+        text.textContent = message;
+    }
+
+    preloader.classList.remove("hide");
+}
+
+function hidePreloader(delay = 350) {
+    const preloader = document.getElementById("preloader");
+
+    if (!preloader) return;
+
+    if (preloaderTimer) {
+        clearTimeout(preloaderTimer);
+    }
+
+    preloaderTimer = setTimeout(() => {
+        preloader.classList.add("hide");
+        preloaderTimer = null;
+    }, delay);
+}
+
+// =========================================
+// ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+// =========================================
+
 function openTab(tabId, button) {
     document.querySelectorAll(".page").forEach(page => {
         page.classList.remove("active");
@@ -23,20 +89,219 @@ function openTab(tabId, button) {
         tab.classList.remove("active");
     });
 
-    document.getElementById(tabId).classList.add("active");
-    button.classList.add("active");
+    const page = document.getElementById(tabId);
+
+    if (page) {
+        page.classList.add("active");
+    }
+
+    if (button) {
+        button.classList.add("active");
+    }
 }
 
-// Показать / скрыть API-ключ
+// =========================================
+// GEMINI API KEY
+// =========================================
+
 function toggleKey() {
     const key = document.getElementById("key");
+
     key.type = key.type === "password" ? "text" : "password";
 }
 
-// Список ранее использованных email
+// =========================================
+// СОХРАНЕНИЕ ТЕМ
+// =========================================
+
+function getThemeStorageKey() {
+    if (currentUser?.id) {
+        return "zentrix_settings_" + currentUser.id;
+    }
+
+    return GUEST_THEME_STORAGE;
+}
+
+function saveThemeSettings() {
+    try {
+        localStorage.setItem(
+            getThemeStorageKey(),
+            JSON.stringify(themeSettings)
+        );
+    } catch (error) {
+        console.error("Не удалось сохранить тему:", error);
+    }
+}
+
+function loadThemeSettings() {
+    let saved = null;
+
+    try {
+        saved = JSON.parse(
+            localStorage.getItem(getThemeStorageKey())
+        );
+    } catch (error) {
+        console.error("Ошибка загрузки темы:", error);
+    }
+
+    themeSettings = {
+        theme: AVAILABLE_THEMES.includes(saved?.theme)
+            ? saved.theme
+            : "default",
+
+        customColor: /^#[0-9a-f]{6}$/i.test(saved?.customColor || "")
+            ? saved.customColor
+            : "#8b5cf6",
+
+        animations: typeof saved?.animations === "boolean"
+            ? saved.animations
+            : true
+    };
+
+    applyTheme();
+    updateThemeControls();
+}
+
+// Преобразование HEX в RGB
+function hexToRgb(hex) {
+    const value = hex.replace("#", "");
+
+    return {
+        r: parseInt(value.substring(0, 2), 16),
+        g: parseInt(value.substring(2, 4), 16),
+        b: parseInt(value.substring(4, 6), 16)
+    };
+}
+
+// Применение темы
+function applyTheme() {
+    const theme = themeSettings.theme;
+
+    document.body.dataset.theme = theme;
+
+    document.body.classList.toggle(
+        "no-animations",
+        !themeSettings.animations
+    );
+
+    // Пользовательская тема
+    if (theme === "custom") {
+        const color = themeSettings.customColor;
+        const rgb = hexToRgb(color);
+
+        document.body.style.setProperty("--accent", color);
+        document.body.style.setProperty("--accent-2", color);
+        document.body.style.setProperty(
+            "--accent-soft",
+            `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`
+        );
+    } else {
+        document.body.style.removeProperty("--accent");
+        document.body.style.removeProperty("--accent-2");
+        document.body.style.removeProperty("--accent-soft");
+    }
+
+    const metaTheme = document.querySelector(
+        'meta[name="theme-color"]'
+    );
+
+    if (metaTheme) {
+        const isLight = theme === "light" ||
+            (theme === "auto" &&
+             window.matchMedia("(prefers-color-scheme: light)").matches);
+
+        metaTheme.content = isLight ? "#f5f6fa" : "#101018";
+    }
+}
+
+// Выбор темы
+function selectTheme(theme) {
+    if (!AVAILABLE_THEMES.includes(theme)) {
+        return;
+    }
+
+    themeSettings.theme = theme;
+
+    applyTheme();
+    updateThemeControls();
+    saveThemeSettings();
+}
+
+// Обновление цвета пользовательской темы
+function updateCustomColor(color) {
+    if (!/^#[0-9a-f]{6}$/i.test(color)) {
+        return;
+    }
+
+    themeSettings.customColor = color;
+    themeSettings.theme = "custom";
+
+    applyTheme();
+    updateThemeControls();
+    saveThemeSettings();
+}
+
+// Обновление элементов настроек
+function updateThemeControls() {
+    document.querySelectorAll(".theme-option").forEach(button => {
+        const active = button.dataset.theme === themeSettings.theme;
+
+        button.classList.toggle("active", active);
+    });
+
+    const customPanel = document.getElementById("customThemePanel");
+
+    if (customPanel) {
+        customPanel.classList.toggle(
+            "hidden",
+            themeSettings.theme !== "custom"
+        );
+    }
+
+    const colorPicker = document.getElementById("customColor");
+
+    if (colorPicker) {
+        colorPicker.value = themeSettings.customColor;
+    }
+
+    const animationsToggle = document.getElementById("animationsToggle");
+
+    if (animationsToggle) {
+        animationsToggle.checked = themeSettings.animations;
+    }
+}
+
+// Переключатель анимаций
+function toggleAnimations(enabled) {
+    themeSettings.animations = enabled;
+
+    applyTheme();
+    saveThemeSettings();
+}
+
+// =========================================
+// АВТОМАТИЧЕСКАЯ ТЕМА
+// =========================================
+
+const systemThemeQuery = window.matchMedia(
+    "(prefers-color-scheme: light)"
+);
+
+systemThemeQuery.addEventListener("change", () => {
+    if (themeSettings.theme === "auto") {
+        applyTheme();
+    }
+});
+
+// =========================================
+// СПИСОК АККАУНТОВ
+// =========================================
+
 function getSavedAccounts() {
     try {
-        return JSON.parse(localStorage.getItem(ACCOUNTS_STORAGE)) || [];
+        return JSON.parse(
+            localStorage.getItem(ACCOUNTS_STORAGE)
+        ) || [];
     } catch {
         return [];
     }
@@ -63,6 +328,9 @@ function rememberAccount(email) {
 
 function renderAccountList() {
     const list = document.getElementById("accountList");
+
+    if (!list) return;
+
     list.innerHTML = "";
 
     const accounts = getSavedAccounts();
@@ -82,7 +350,10 @@ function renderAccountList() {
 
         button.onclick = () => {
             document.getElementById("authEmail").value = email;
-            document.getElementById("accountMenu").classList.remove("open");
+
+            document.getElementById("accountMenu")
+                .classList.remove("open");
+
             openAuth("login");
         };
 
@@ -90,7 +361,10 @@ function renderAccountList() {
     });
 }
 
-// Обновление интерфейса после входа
+// =========================================
+// ОБНОВЛЕНИЕ ИНТЕРФЕЙСА АВТОРИЗАЦИИ
+// =========================================
+
 function updateAuthUI() {
     const authButtons = document.getElementById("authButtons");
     const profileButton = document.getElementById("profileButton");
@@ -124,12 +398,16 @@ function updateAuthUI() {
 
         sideAvatar.textContent = "?";
         topAvatar.textContent = "?";
+        topName.textContent = "Профиль";
     }
 
     renderAccountList();
 }
 
-// Открытие окна авторизации
+// =========================================
+// ОКНО АВТОРИЗАЦИИ
+// =========================================
+
 function openAuth(mode) {
     authMode = mode;
 
@@ -145,14 +423,16 @@ function openAuth(mode) {
 
     if (mode === "register") {
         title.textContent = "Создание аккаунта";
-        description.textContent = "Зарегистрируйся в My AI";
+        description.textContent = "Зарегистрируйся в ZENTRIX";
         submit.textContent = "Зарегистрироваться";
+
         switchText.innerHTML =
             'Уже есть аккаунт? <a onclick="openAuth(\'login\')">Войти</a>';
     } else {
         title.textContent = "Вход";
         description.textContent = "Войди в свой аккаунт";
         submit.textContent = "Войти";
+
         switchText.innerHTML =
             'Нет аккаунта? <a onclick="openAuth(\'register\')">Зарегистрироваться</a>';
     }
@@ -163,107 +443,190 @@ function closeAuth() {
     document.getElementById("authMessage").textContent = "";
 }
 
-// Регистрация и вход
-document.getElementById("authForm").addEventListener("submit", async event => {
-    event.preventDefault();
+// =========================================
+// РЕГИСТРАЦИЯ И ВХОД
+// =========================================
 
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
+document.getElementById("authForm").addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
 
-    const message = document.getElementById("authMessage");
-    const submit = document.getElementById("authSubmit");
+        const email = document.getElementById("authEmail")
+            .value.trim();
 
-    submit.disabled = true;
-    submit.textContent = "Подожди...";
-    message.textContent = "";
+        const password = document.getElementById("authPassword")
+            .value;
+
+        const message = document.getElementById("authMessage");
+        const submit = document.getElementById("authSubmit");
+
+        submit.disabled = true;
+        submit.textContent = "Подожди...";
+        message.textContent = "";
+
+        try {
+            let result;
+
+            if (authMode === "register") {
+                result = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        emailRedirectTo: "https://mysite1-five.vercel.app/"
+                    }
+                });
+            } else {
+                result = await supabaseClient.auth.signInWithPassword({
+                    email,
+                    password
+                });
+            }
+
+            if (result.error) {
+                throw result.error;
+            }
+
+            if (authMode === "register" && !result.data.session) {
+                message.textContent =
+                    "Аккаунт создан! Проверь почту и подтверди регистрацию, затем войди.";
+
+                message.style.color = "var(--accent)";
+                return;
+            }
+
+            rememberAccount(email);
+            closeAuth();
+
+        } catch (error) {
+            message.textContent = "Ошибка: " + error.message;
+            message.style.color = "var(--danger)";
+        } finally {
+            submit.disabled = false;
+
+            submit.textContent =
+                authMode === "register"
+                    ? "Зарегистрироваться"
+                    : "Войти";
+        }
+    }
+);
+
+// =========================================
+// ВЫХОД
+// =========================================
+
+async function logout() {
+    document.getElementById("accountMenu")
+        .classList.remove("open");
+
+    showPreloader("Выход из аккаунта...");
 
     try {
-        let result;
+        const { error } = await supabaseClient.auth.signOut();
 
-        if (authMode === "register") {
-            result = await supabaseClient.auth.signUp({
-                email,
-                password
-            });
-        } else {
-            result = await supabaseClient.auth.signInWithPassword({
-                email,
-                password
-            });
+        if (error) {
+            throw error;
         }
-
-        if (result.error) {
-            throw result.error;
-        }
-
-        if (authMode === "register" && !result.data.session) {
-            message.textContent =
-                "Аккаунт создан! Проверь почту и подтверди регистрацию, затем войди.";
-            message.style.color = "#a78bfa";
-            return;
-        }
-
-        rememberAccount(email);
-        closeAuth();
 
     } catch (error) {
-        message.textContent = "Ошибка: " + error.message;
-        message.style.color = "#ff7777";
-    } finally {
-        submit.disabled = false;
-        submit.textContent =
-            authMode === "register" ? "Зарегистрироваться" : "Войти";
-    }
-});
-
-// Выход
-async function logout() {
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
         alert("Не удалось выйти: " + error.message);
+        hidePreloader(0);
     }
-
-    document.getElementById("accountMenu").classList.remove("open");
 }
 
-// Меню аккаунтов
+// =========================================
+// МЕНЮ АККАУНТОВ
+// =========================================
+
 function toggleAccountMenu() {
-    document.getElementById("accountMenu").classList.toggle("open");
+    document.getElementById("accountMenu")
+        .classList.toggle("open");
 }
 
-// Проверка существующей сессии
+// =========================================
+// ИНИЦИАЛИЗАЦИЯ АВТОРИЗАЦИИ
+// =========================================
+
 async function initializeAuth() {
-    const { data, error } = await supabaseClient.auth.getSession();
+    showPreloader("Проверка аккаунта...");
 
-    if (error) {
-        console.error(error);
-    }
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
 
-    currentUser = data.session?.user || null;
-    updateAuthUI();
+        if (error) {
+            throw error;
+        }
 
-    if (currentUser?.email) {
-        rememberAccount(currentUser.email);
+        currentUser = data.session?.user || null;
+
+        loadThemeSettings();
+        updateAuthUI();
+
+        if (currentUser?.email) {
+            rememberAccount(currentUser.email);
+        }
+
+    } catch (error) {
+        console.error("Ошибка проверки сессии:", error);
+
+        currentUser = null;
+        loadThemeSettings();
+        updateAuthUI();
+
+    } finally {
+        authInitialized = true;
+        hidePreloader(450);
     }
 }
 
-// Отслеживание входа и выхода
+// =========================================
+// ОТСЛЕЖИВАНИЕ ВХОДА И ВЫХОДА
+// =========================================
+
 supabaseClient.auth.onAuthStateChange((event, session) => {
-    currentUser = session?.user || null;
+    const previousUserId = currentUser?.id || null;
+    const nextUser = session?.user || null;
+    const nextUserId = nextUser?.id || null;
+
+    const accountChanged = previousUserId !== nextUserId;
+
+    currentUser = nextUser;
+
+    if (accountChanged && authInitialized) {
+        if (currentUser) {
+            showPreloader("Загрузка аккаунта...");
+        } else {
+            showPreloader("Выход из аккаунта...");
+        }
+    }
+
+    if (accountChanged || !authInitialized) {
+        loadThemeSettings();
+    }
+
     updateAuthUI();
 
     if (currentUser?.email) {
         rememberAccount(currentUser.email);
+    }
+
+    if (accountChanged && authInitialized) {
+        hidePreloader(500);
     }
 });
 
-// Отправка сообщения Gemini
+// =========================================
+// GEMINI CHAT
+// =========================================
+
 async function sendMessage() {
     if (!currentUser) {
         openAuth("login");
+
         document.getElementById("authMessage").textContent =
             "Сначала войди в аккаунт.";
+
         return;
     }
 
@@ -278,6 +641,7 @@ async function sendMessage() {
     document.querySelector(".welcome")?.remove();
 
     addMessage("Ты", question);
+
     document.getElementById("question").value = "";
 
     const loading = addMessage("Gemini", "Думаю...");
@@ -316,7 +680,10 @@ async function sendMessage() {
     }
 }
 
-// Добавление сообщения
+// =========================================
+// ДОБАВЛЕНИЕ СООБЩЕНИЯ
+// =========================================
+
 function addMessage(author, text) {
     const messages = document.getElementById("messages");
 
@@ -330,5 +697,13 @@ function addMessage(author, text) {
     return div;
 }
 
-// Запуск
+// =========================================
+// ЗАПУСК ZENTRIX
+// =========================================
+
+// Сначала применяем сохранённую тему гостя,
+// чтобы не показывать неправильные цвета при загрузке.
+loadThemeSettings();
+
+// Затем проверяем авторизацию Supabase.
 initializeAuth();
